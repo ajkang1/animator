@@ -1,0 +1,433 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.drawing-controls {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+}
+.drawing-select {
+  min-width: 0;
+  max-width: 220px;
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  font: inherit;
+}
+.drawing-select:focus-visible {
+  outline: 2px solid #89ddff;
+  outline-offset: 2px;
+}
+.delete-drawing-button {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid #62404f;
+  border-radius: 4px;
+  background: #2a1b29;
+  color: #e8b8ba;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.delete-drawing-button:hover,
+.delete-drawing-button:focus-visible {
+  border-color: #e28b91;
+  background: #43232e;
+}
+.delete-drawing-button:disabled {
+  border-color: #39394f;
+  background: #1b1b2b;
+  color: #77778d;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  background: rgba(10, 10, 20, 0.94);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* Freehand canvas shown while a new drawing is being created. */
+.drawing-pad {
+  position: absolute;
+  z-index: 4;
+  inset: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drawing-pad-card {
+  width: min(100%, 820px);
+  height: min(100%, 900px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(14px, 2.5cqw, 24px);
+  border: 1px solid #343853;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(24, 25, 45, 0.98), rgba(15, 16, 29, 0.98));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+.drawing-pad-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.drawing-pad-eyebrow {
+  color: #89ddff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.drawing-pad-header h2 {
+  margin-top: 4px;
+  color: #f0e5cd;
+  font-family: Georgia, serif;
+  font-size: clamp(18px, 2.5cqw, 25px);
+  font-weight: 500;
+}
+.drawing-pad-instructions {
+  max-width: 550px;
+  margin-top: 5px;
+  color: #9c9eb4;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.drawing-pad-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid rgba(137, 221, 255, 0.22);
+  border-radius: 13px;
+  background: rgba(137, 221, 255, 0.08);
+  color: #89ddff;
+  font-size: 23px;
+}
+.drawing-pad-paper-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px;
+  border: 1px solid #343853;
+  border-radius: 12px;
+  background: #10111e;
+}
+.drawing-pad-canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 65cqh);
+  max-height: min(100%, 65cqh);
+  aspect-ratio: 1;
+  border: 1px solid #d5d8e1;
+  border-radius: 4px;
+  background-color: #fff;
+  background-image: linear-gradient(#edf0f5 1px, transparent 1px), linear-gradient(90deg, #edf0f5 1px, transparent 1px);
+  background-size: 32px 32px;
+  box-shadow: 0 7px 24px rgba(0, 0, 0, 0.28);
+  cursor: crosshair;
+  touch-action: none;
+}
+.drawing-pad-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.drawing-pad-status {
+  min-height: 16px;
+  color: #9699b0;
+  font-size: 11px;
+}
+.drawing-pad-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.drawing-pad-action,
+.drawing-pad-convert {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #41435f;
+  border-radius: 7px;
+  background: #23243b;
+  color: #d4c5a0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.drawing-pad-action:hover:not(:disabled) { background: #30314c; }
+.drawing-pad-action:disabled,
+.drawing-pad-convert:disabled { opacity: 0.42; cursor: not-allowed; }
+.drawing-pad-convert {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border-color: #4387a4;
+  background: linear-gradient(135deg, #235974, #314c75);
+  color: #effaff;
+  font-weight: 650;
+}
+.drawing-pad-convert:hover:not(:disabled) {
+  border-color: #89ddff;
+  background: linear-gradient(135deg, #2c6e8d, #3a5d8d);
+}
+.drawing-pad-action:focus-visible,
+.drawing-pad-convert:focus-visible { outline: 2px solid #89ddff; outline-offset: 2px; }
+
+@media (max-width: 620px) {
+  .drawing-pad { inset: 10px; }
+  .drawing-pad-card { gap: 9px; padding: 12px; border-radius: 13px; }
+  .drawing-pad-footer { align-items: stretch; flex-direction: column; }
+  .drawing-pad-actions { justify-content: stretch; }
+  .drawing-pad-actions button { flex: 1; padding-inline: 8px; font-size: 11px; }
+  .drawing-pad-canvas { max-width: min(100%, 62cqh); max-height: min(100%, 62cqh); }
+}
+
+/* Playback controls sit beneath the centered drawing and remain easy to reach
+   whether the code column is open or collapsed. */
+.control-panel {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(360px, calc(100% - 32px));
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #3a3a5e;
+  border-radius: 8px;
+  background: rgba(15, 15, 30, 0.94);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.control {
+  display: grid;
+  gap: 5px;
+  color: #b8a888;
+  font-size: 12px;
+}
+.control-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.control-value {
+  color: #e8d8b0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.control input[type="range"] {
+  width: 100%;
+  accent-color: #89ddff;
+  cursor: pointer;
+}
+.speed-endpoints {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -3px;
+}
+.speed-endpoint {
+  padding: 1px 5px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #8a8aca;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.speed-endpoint:hover,
+.speed-endpoint:focus-visible { color: #e8d8b0; }
+
